@@ -1,0 +1,64 @@
+# Receptesch — Architecture & Code Structure
+
+## High-Level Architecture
+
+Receptesch is a monorepo full-stack application with a **Spring Boot + Kotlin** backend and a **React + TypeScript + Vite** frontend (to be scaffolded in Milestone 4).
+
+```mermaid
+flowchart LR
+    SPA["React SPA<br/>(Milestone 4+)"] -- "Cookies (JSESSIONID)<br/>+ X-XSRF-TOKEN" --> SEC["Spring Security<br/>(Session + SPA CSRF)"]
+    SEC --> CTRL["REST Controllers<br/>(/api/**)"]
+    CTRL --> SVC["Services<br/>(Business Logic)"]
+    SVC --> REPO["JPA Repositories"]
+    REPO --> H2[("H2 File DB<br/>./data/receptesch")]
+    CTRL -.-> SWAGGER["Swagger / OpenAPI<br/>(/swagger-ui.html, /v3/api-docs)"]
+```
+
+## Backend Package Structure (`backend/src/main/kotlin/hu/receptesch`)
+
+Code is organized **by domain feature** (matching `kir-dev/foodex-web`) rather than technical layer:
+
+```text
+hu.receptesch
+├── RecepteschApplication.kt   # Spring Boot entry point
+├── common/
+│   ├── GlobalExceptionHandler.kt  # Maps validation/auth/HTTP errors to RFC 7807 ProblemDetail
+│   └── PageResponse.kt            # Standard pagination DTO wrapper
+├── config/
+│   ├── WebSecurityConfig.kt       # Session + SPA CSRF, CORS, RoleHierarchy, route rules
+│   ├── CsrfHeaderFilter.kt        # Exposes XSRF token in X-XSRF-TOKEN response header
+│   └── OpenApiConfig.kt           # Swagger/OpenAPI metadata
+├── security/
+│   ├── RecepteschUserDetails.kt        # Spring Security UserDetails wrapper around UserEntity
+│   ├── RecepteschUserDetailsService.kt # Loads users by case-insensitive username
+│   └── CurrentUserService.kt           # Resolves current UserEntity (OIDC-ready abstraction)
+├── auth/
+│   ├── AuthController.kt          # /api/auth/{csrf,register,login,logout}
+│   ├── AuthService.kt             # Registration, login, HTTP session persistence & logout
+│   └── AuthDtos.kt                # Validated RegisterRequest & LoginRequest
+└── user/
+    ├── Role.kt                    # USER, ADMIN
+    ├── UserEntity.kt              # JPA entity for `users` (includes nullable `external_id` for OIDC)
+    ├── UserRepository.kt          # Spring Data JPA repository
+    ├── UserService.kt             # Current profile, password update, public profile
+    ├── UserController.kt          # /api/users/me, /api/users/{id}
+    └── UserDtos.kt                # UserDto, PublicUserDto, UpdateProfileRequest
+```
+
+## Security & Future AuthSCH OIDC Swap
+
+Authentication uses **Spring Security Server-Side Sessions (`JSESSIONID`)** + **SPA-friendly CSRF (`CookieCsrfTokenRepository.withHttpOnlyFalse()` + `CsrfHeaderFilter`)**:
+
+- Unauthenticated `/api/**` calls always receive `401 Unauthorized` (`application/problem+json`), never an HTML login redirect.
+- `RoleHierarchy` enforces `ROLE_ADMIN > ROLE_USER > ROLE_GUEST`.
+- Controllers never inspect Spring Security's `Principal` directly; they always call `CurrentUserService`.
+- Swapping to AuthSCH OIDC later only requires adding `RecepteschOidcUser` + one branch in `CurrentUserService` and enabling `.oauth2Login` — controllers, DB schema (`users.external_id`), and the frontend `AuthProvider` stay untouched.
+
+## Database & Migrations
+
+- **Runtime DB:** H2 file-based database at `backend/data/receptesch.mv.db` (ignored by git).
+- **Test DB:** Ephemeral in-memory H2 (`jdbc:h2:mem:receptesch-test`).
+- **Schema Management:** **Flyway** (`backend/src/main/resources/db/migration/`):
+  - `V1__init.sql` — Creates all tables (`users`, `categories`, `tags`, `recipes`, `recipe_tags`, `recipe_ingredients`, `recipe_steps`, `recipe_step_dependencies`, `recipe_stars`).
+  - `V2__seed_taxonomy.sql` — Seeds initial Hungarian categories and tags.
+- Hibernate runs with `ddl-auto: validate` so any mismatch between JPA entities and SQL migrations fails fast at startup.

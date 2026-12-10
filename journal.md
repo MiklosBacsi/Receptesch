@@ -14,3 +14,14 @@ Created [specification-improved.md](specification-improved.md) to refine the hig
 - **Enhanced Features:** Integrated the interactive DAG editor & Cook Mode from `../flowchart-demo` plus built-in per-step countdown timers, smart metric unit conversion in the portion calculator, shopping list export, recipe forking, and OpenAPI-to-TypeScript client generation to eliminate backend/frontend type drift.
 - **Primary Key Strategy: `BIGINT` (`Long` auto-increment) everywhere** — Evaluated `BIGINT` vs. `UUID` vs. hybrid. Kept `BIGINT` (`GenerationType.IDENTITY`) across all entities for simplicity, fast joins, readable URLs (`/recipes/42`), easy Swagger testing, and consistency with `kir-dev/foodex-web`.
 
+## 2026-12-10 — Milestone 1: Backend Skeleton, Flyway & Session/CSRF Auth
+
+Implemented the Spring Boot + Kotlin backend foundation under `backend/` along with architecture and developer guides in `docs/`.
+
+### Key Decisions & Why
+- **Spring Boot 4.1.1 + Kotlin 2.4.20 + Gradle 9.8.1 + Java 25** — Matches the user's installed toolchain and `kir-dev/foodex-web` so dependencies and future AuthSCH OIDC patterns align directly. Used `tools.jackson.module:jackson-module-kotlin` (Jackson 3 for Spring Boot 4) so Kotlin default parameter values deserialize cleanly.
+- **Full Schema in `V1__init.sql` + Hungarian Taxonomy Seed in `V2__seed_taxonomy.sql`** — Defining all tables upfront with Flyway and `hibernate.ddl-auto: validate` ensures schema integrity from day one and lets Milestone 2/3 entities drop in cleanly without breaking earlier migrations.
+- **FoodEx-Style Session + SPA CSRF (`CookieCsrfTokenRepository` + `CsrfHeaderFilter` + `CurrentUserService`)** — Persists authentication in HTTP sessions (`JSESSIONID`), exposes `X-XSRF-TOKEN` in response headers for cross-origin SPAs, returns RFC 7807 `ProblemDetail` (`401`/`403`) on `/api/**`, and isolates principal resolution in `CurrentUserService` for an easy future AuthSCH OIDC swap.
+- **Integration Test Verification** — Added `AuthAndSecurityIntegrationTest` covering CSRF issuance/enforcement, register/login/logout/profile update, role selection, duplicate conflicts, validation `fieldErrors`, public profiles, and `/v3/api-docs`.
+
+
