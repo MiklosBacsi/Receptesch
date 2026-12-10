@@ -27,7 +27,8 @@ hu.receptesch
 ├── config/
 │   ├── WebSecurityConfig.kt       # Session + SPA CSRF, CORS, RoleHierarchy, route rules
 │   ├── CsrfHeaderFilter.kt        # Exposes XSRF token in X-XSRF-TOKEN response header
-│   └── OpenApiConfig.kt           # Swagger/OpenAPI metadata
+│   ├── OpenApiConfig.kt           # Swagger/OpenAPI metadata
+│   └── DevDataSeeder.kt           # Optional `dev` profile Hungarian sample data seeder
 ├── security/
 │   ├── RecepteschUserDetails.kt        # Spring Security UserDetails wrapper around UserEntity
 │   ├── RecepteschUserDetailsService.kt # Loads users by case-insensitive username
@@ -39,10 +40,12 @@ hu.receptesch
 ├── user/
 │   ├── Role.kt                    # USER, ADMIN
 │   ├── UserEntity.kt              # JPA entity for `users` (includes nullable `external_id` for OIDC)
-│   ├── UserRepository.kt          # Spring Data JPA repository
+│   ├── UserRepository.kt          # Spring Data JPA repository + Specification executor
 │   ├── UserService.kt             # Current profile, password update, public profile
 │   ├── UserController.kt          # /api/users/me, /api/users/{id}
-│   └── UserDtos.kt                # UserDto, PublicUserDto, UpdateProfileRequest
+│   ├── AdminUserService.kt        # Admin user listing, role/status/deletion guards
+│   ├── AdminUserController.kt     # /api/admin/users/** endpoints
+│   └── UserDtos.kt / AdminUserDtos.kt
 ├── taxonomy/
 │   ├── CategoryEntity.kt          # Admin-managed recipe categories
 │   ├── TagEntity.kt               # Admin-managed recipe tags
@@ -51,13 +54,14 @@ hu.receptesch
 │   └── CategoryController.kt / TagController.kt
 ├── recipe/
 │   ├── RecipeEntity.kt            # Recipe + ingredients + steps + stars entities & enums
+│   ├── RecipeStarRepository.kt    # Idempotent star storage & counts
 │   ├── DagValidator.kt            # Kahn's topological sort verifying step DAG acyclicity
 │   ├── RecipeSpecifications.kt    # JPA Criteria search/filter (EXISTS subqueries + sorting)
 │   ├── RecipeSecurity.kt          # Owner-or-ADMIN modification check
-│   ├── RecipeService.kt           # Recipe CRUD, search, and cover photo lifecycle
+│   ├── RecipeService.kt           # CRUD, search, toplist/recent/random, starring, forking, images
 │   └── RecipeController.kt        # /api/recipes/** endpoints
 └── storage/
-    ├── ImageStorageService.kt     # Local disk storage with magic-byte MIME & traversal checks
+    ├── ImageStorageService.kt     # Local disk storage with magic-byte MIME, copy & traversal checks
     └── UploadController.kt        # Public GET /api/uploads/{filename}
 ```
 

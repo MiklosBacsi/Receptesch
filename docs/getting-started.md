@@ -14,6 +14,13 @@ cd backend
 ./gradlew bootRun
 ```
 
+To launch with sample Hungarian accounts (`admin`/`admin1234`, `chef`/`chef1234`) and demo DAG recipes pre-loaded:
+
+```bash
+cd backend
+./gradlew bootRun --args='--spring.profiles.active=dev'
+```
+
 The API starts at `http://localhost:8080`.
 
 ### Useful Dev URLs

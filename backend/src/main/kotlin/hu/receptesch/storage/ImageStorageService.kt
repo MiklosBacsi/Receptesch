@@ -72,6 +72,19 @@ class ImageStorageService(
         return LoadedImage(resource = UrlResource(path.toUri()), mediaType = mediaType)
     }
 
+    fun copy(filename: String?): String? {
+        if (filename.isNullOrBlank() || !SAFE_FILENAME.matches(filename)) return null
+        val source = rootDir.resolve(filename).normalize()
+        if (!source.startsWith(rootDir) || !Files.exists(source) || !Files.isRegularFile(source)) {
+            return null
+        }
+        val ext = filename.substringAfterLast('.')
+        val copyName = "${UUID.randomUUID()}.$ext"
+        val target = rootDir.resolve(copyName).normalize()
+        Files.copy(source, target)
+        return copyName
+    }
+
     fun delete(filename: String?) {
         if (filename.isNullOrBlank() || !SAFE_FILENAME.matches(filename)) return
         val path = rootDir.resolve(filename).normalize()

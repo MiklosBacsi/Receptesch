@@ -13,6 +13,7 @@ data class RecipeSearchFilter(
     val maxTotalTimeMin: Int? = null,
     val authorId: Long? = null,
     val starredByUserId: Long? = null,
+    val excludeId: Long? = null,
     val sort: RecipeSort = RecipeSort.NEWEST,
 )
 
@@ -84,6 +85,10 @@ object RecipeSpecifications {
                     cb.equal(starRoot.get<RecipeStarId>("id").get<Long>("userId"), userId),
                 )
                 predicates += cb.exists(starSubquery)
+            }
+
+            filter.excludeId?.let { excluded ->
+                predicates += cb.notEqual(root.get<Long>("id"), excluded)
             }
 
             val isCountQuery = query.resultType == Long::class.java || query.resultType == Long::class.javaObjectType

@@ -15,10 +15,12 @@ import org.springframework.web.multipart.MultipartFile
 import org.springframework.web.server.ResponseStatusException
 import java.math.BigDecimal
 import java.time.Instant
+import java.util.concurrent.ThreadLocalRandom
 
 @Service
 class RecipeService(
     private val recipeRepository: RecipeRepository,
+    private val recipeStarRepository: RecipeStarRepository,
     private val categoryRepository: CategoryRepository,
     private val tagRepository: TagRepository,
     private val currentUserService: CurrentUserService,
@@ -168,12 +170,174 @@ class RecipeService(
         return toDetailDto(saved, starCount, starredByMe)
     }
 
+    @Transactional(readOnly = true)
+    fun toplist(page: Int, size: Int): PageResponse<RecipeSummaryDto> =
+        search(
+            query = null,
+            categoryId = null,
+            tagIds = null,
+            tagMode = TagMatchMode.AND,
+            difficulty = null,
+            maxTotalTimeMin = null,
+            authorId = null,
+            starredOnly = false,
+            sort = RecipeSort.MOST_STARRED,
+            page = page,
+            size = size,
+        )
+
+    @Transactional(readOnly = true)
+    fun recent(page: Int, size: Int): PageResponse<RecipeSummaryDto> =
+        search(
+            query = null,
+            categoryId = null,
+            tagIds = null,
+            tagMode = TagMatchMode.AND,
+            difficulty = null,
+            maxTotalTimeMin = null,
+            authorId = null,
+            starredOnly = false,
+            sort = RecipeSort.NEWEST,
+            page = page,
+            size = size,
+        )
+
+    @Transactional(readOnly = true)
+    fun random(
+        categoryId: Long?,
+        difficulty: Difficulty?,
+        maxTotalTimeMin: Int?,
+        excludeId: Long?,
+    ): RecipeDetailDto {
+        val baseFilter = RecipeSearchFilter(
+            categoryId = categoryId,
+            difficulty = difficulty,
+            maxTotalTimeMin = maxTotalTimeMin,
+            excludeId = excludeId,
+            sort = RecipeSort.NEWEST,
+        )
+        var spec = RecipeSpecifications.matching(baseFilter)
+        var count = recipeRepository.count(spec)
+
+        // If excluding the current recipe leaves 0 results, fall back to allowing it.
+        if (count == 0L && excludeId != null) {
+            spec = RecipeSpecifications.matching(baseFilter.copy(excludeId = null))
+            count = recipeRepository.count(spec)
+        }
+        if (count == 0L) {
+            throw ResponseStatusException(HttpStatus.NOT_FOUND, "Nincs a szűrésnek megfelelő recept.")
+        }
+
+        val offset = ThreadLocalRandom.current().nextInt(count.toInt())
+        val chosen = recipeRepository.findAll(spec, PageRequest.of(offset, 1)).content.firstOrNull()
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Nincs a szűrésnek megfelelő recept.")
+
+        val currentUser = currentUserService.findCurrentUser()
+        val starCount = loadStarCounts(listOf(chosen.id))[chosen.id] ?: 0L
+        val starredByMe = chosen.id in loadStarredIds(currentUser?.id, listOf(chosen.id))
+        return toDetailDto(chosen, starCount, starredByMe)
+    }
+
+    @Transactional
+    fun star(id: Long): StarStatusResponse {
+        val user = currentUserService.requireUser()
+        if (!recipeRepository.existsById(id)) {
+            throw ResponseStatusException(HttpStatus.NOT_FOUND, "A recept nem található.")
+        }
+        val starId = RecipeStarId(userId = user.id, recipeId = id)
+        if (!recipeStarRepository.existsById(starId)) {
+            recipeStarRepository.saveAndFlush(RecipeStarEntity(id = starId))
+        }
+        val count = recipeStarRepository.countByIdRecipeId(id)
+        return StarStatusResponse(starred = true, starCount = count)
+    }
+
+    @Transactional
+    fun unstar(id: Long): StarStatusResponse {
+        val user = currentUserService.requireUser()
+        if (!recipeRepository.existsById(id)) {
+            throw ResponseStatusException(HttpStatus.NOT_FOUND, "A recept nem található.")
+        }
+        val starId = RecipeStarId(userId = user.id, recipeId = id)
+        if (recipeStarRepository.existsById(starId)) {
+            recipeStarRepository.deleteById(starId)
+            recipeStarRepository.flush()
+        }
+        val count = recipeStarRepository.countByIdRecipeId(id)
+        return StarStatusResponse(starred = false, starCount = count)
+    }
+
+    @Transactional
+    fun fork(id: Long): RecipeDetailDto {
+        val user = currentUserService.requireUser()
+        val original = findRecipeOrThrow(id)
+
+        val suffix = " (saját verzió)"
+        val maxBaseLength = 120 - suffix.length
+        val forkTitle = "${original.title.take(maxBaseLength)}$suffix"
+
+        val now = Instant.now()
+        val forkedImage = imageStorageService.copy(original.imageFilename)
+
+        val forkEntity = RecipeEntity(
+            title = forkTitle,
+            description = original.description,
+            baseServings = original.baseServings,
+            prepTimeMin = original.prepTimeMin,
+            cookTimeMin = original.cookTimeMin,
+            difficulty = original.difficulty,
+            imageFilename = forkedImage,
+            category = original.category,
+            author = user,
+            forkedFrom = original,
+            tags = original.tags.toMutableSet(),
+            createdAt = now,
+            updatedAt = now,
+        )
+
+        val saved = recipeRepository.save(forkEntity)
+
+        val ingredientRequests = original.ingredients
+            .sortedWith(compareBy({ it.sortOrder }, { it.id }))
+            .map { ing ->
+                RecipeIngredientRequest(
+                    name = ing.name,
+                    amount = ing.amount,
+                    unit = ing.unit,
+                    scalable = ing.scalable,
+                    note = ing.note,
+                )
+            }
+        replaceIngredients(saved, ingredientRequests)
+
+        val stepRequests = original.steps
+            .sortedBy { it.stepNumber }
+            .map { step ->
+                RecipeStepRequest(
+                    stepNumber = step.stepNumber,
+                    title = step.title,
+                    description = step.description,
+                    durationMin = step.durationMin,
+                    dependsOn = step.dependsOn.map { it.stepNumber }.sorted(),
+                )
+            }
+        replaceSteps(saved, stepRequests)
+
+        val persisted = recipeRepository.saveAndFlush(saved)
+        return toDetailDto(persisted, starCount = 0L, starredByMe = false)
+    }
+
     @Transactional
     fun delete(id: Long) {
         val user = currentUserService.requireUser()
         val recipe = findRecipeOrThrow(id)
         recipeSecurity.assertCanModify(recipe, user)
+        deleteRecipeInternal(recipe)
+    }
 
+    @Transactional
+    fun deleteRecipeInternal(recipe: RecipeEntity) {
+        val id = recipe.id
         val oldImage = recipe.imageFilename
 
         recipeRepository.clearForkedFromReferences(id)

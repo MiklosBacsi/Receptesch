@@ -164,3 +164,8 @@ data class RecipeCreateUpdateRequest(
 data class RecipeImageResponse(
     val imageUrl: String,
 )
+
+data class StarStatusResponse(
+    val starred: Boolean,
+    val starCount: Long,
+)

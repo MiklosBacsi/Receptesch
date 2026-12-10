@@ -35,5 +35,17 @@ Implemented the core recipe domain (`taxonomy`, `recipe`, and `storage` packages
 - **Magic-Byte Image Validation in `ImageStorageService`** — Verifies JPEG/PNG/WebP headers directly from file bytes instead of trusting client `Content-Type`, stores under UUID filenames to block path traversal, and cleans up orphaned files when images are replaced or recipes are deleted.
 - **Taxonomy Deletion Guards** — Deleting a category in use requires `replacementCategoryId` to safely reassign recipes (otherwise `409 Conflict`), while deleting a tag cleanly detaches it from recipes without data loss.
 
+## 2026-12-10 — Milestone 3: Starring, Discovery, Forking & Admin User Management
+
+Completed the remaining backend REST APIs: starring, Toplist/Most Recent/Random discovery, recipe forking, Admin User Management, and an optional `dev` profile sample seeder.
+
+### Key Decisions & Why
+- **Idempotent Star Endpoints (`POST/DELETE /api/recipes/{id}/star`)** — Checking existence before insert/delete ensures repeated clicks or network retries never produce duplicate key errors and always return the exact `{ starred, starCount }`.
+- **Smart `excludeId` Fallback in `/api/recipes/random`** — Excludes the currently displayed recipe so re-rolling avoids immediate repeats, while gracefully falling back when only 1 recipe matches the active filter instead of throwing a confusing `404`.
+- **Independent Image Copy on Fork (`ImageStorageService.copy`)** — Deep-copying a recipe duplicates its cover photo under a new UUID filename so deleting either the original or the fork never deletes the other's image.
+- **Admin Safety Guards** — Enforced last-admin protection (`409 Conflict`), self-lockout prevention (`400 Bad Request`), and explicit `?deleteRecipes=true` confirmation before deleting users who own recipes; disabling a user takes effect immediately because `CurrentUserService` checks `user.enabled` on every request.
+- **Profile-Scoped `DevDataSeeder` (`@Profile("dev")`)** — Gives rich Hungarian sample accounts and parallel-DAG recipes on demand during manual testing without ever polluting automated tests.
+
+
 
 

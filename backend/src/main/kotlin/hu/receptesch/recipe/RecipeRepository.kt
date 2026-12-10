@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional
 
 interface RecipeRepository : JpaRepository<RecipeEntity, Long>, JpaSpecificationExecutor<RecipeEntity> {
 
+    fun findAllByAuthorId(authorId: Long): List<RecipeEntity>
+
     @Query(
         value = "SELECT recipe_id, COUNT(*) FROM recipe_stars WHERE recipe_id IN (:recipeIds) GROUP BY recipe_id",
         nativeQuery = true,

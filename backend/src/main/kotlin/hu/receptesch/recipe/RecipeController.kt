@@ -55,6 +55,29 @@ class RecipeController(
             size = size,
         )
 
+    @GetMapping("/toplist")
+    @Operation(summary = "Get top-starred recipes ordered by star count descending")
+    fun toplist(
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "12") size: Int,
+    ): PageResponse<RecipeSummaryDto> = recipeService.toplist(page, size)
+
+    @GetMapping("/recent")
+    @Operation(summary = "Get most recently created recipes")
+    fun recent(
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "12") size: Int,
+    ): PageResponse<RecipeSummaryDto> = recipeService.recent(page, size)
+
+    @GetMapping("/random")
+    @Operation(summary = "Get a random recipe, optionally filtered and excluding the current recipe")
+    fun random(
+        @RequestParam(required = false) categoryId: Long?,
+        @RequestParam(required = false) difficulty: Difficulty?,
+        @RequestParam(required = false) maxTotalTimeMin: Int?,
+        @RequestParam(required = false) excludeId: Long?,
+    ): RecipeDetailDto = recipeService.random(categoryId, difficulty, maxTotalTimeMin, excludeId)
+
     @GetMapping("/{id}")
     @Operation(summary = "Get full recipe details including ingredients and flowchart steps")
     fun getById(@PathVariable id: Long): RecipeDetailDto = recipeService.getById(id)
@@ -78,6 +101,19 @@ class RecipeController(
     fun delete(@PathVariable id: Long) {
         recipeService.delete(id)
     }
+
+    @PostMapping("/{id}/fork")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Fork an existing recipe into a new copy owned by the current user")
+    fun fork(@PathVariable id: Long): RecipeDetailDto = recipeService.fork(id)
+
+    @PostMapping("/{id}/star")
+    @Operation(summary = "Star a recipe (idempotent, requires login)")
+    fun star(@PathVariable id: Long): StarStatusResponse = recipeService.star(id)
+
+    @DeleteMapping("/{id}/star")
+    @Operation(summary = "Remove star from a recipe (idempotent, requires login)")
+    fun unstar(@PathVariable id: Long): StarStatusResponse = recipeService.unstar(id)
 
     @PostMapping("/{id}/image", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @Operation(summary = "Upload or replace a recipe's cover image (Owner or ADMIN)")
