@@ -1,6 +1,7 @@
 package hu.receptesch.auth
 
 import hu.receptesch.user.UserRepository
+import jakarta.servlet.http.Cookie
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -8,7 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.MediaType
 import org.springframework.mock.web.MockHttpSession
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
+import org.springframework.test.web.servlet.MockHttpServletRequestDsl
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.patch
@@ -27,6 +28,18 @@ class AuthAndSecurityIntegrationTest {
     @BeforeEach
     fun cleanUsers() {
         userRepository.deleteAll()
+    }
+
+    private fun fetchCsrfToken(): String =
+        mockMvc.get("/api/auth/csrf")
+            .andExpect { status { isNoContent() } }
+            .andReturn()
+            .response
+            .getHeader("X-XSRF-TOKEN")!!
+
+    private fun MockHttpServletRequestDsl.withSpaCsrf(token: String = fetchCsrfToken()) {
+        cookie(Cookie("XSRF-TOKEN", token))
+        header("X-XSRF-TOKEN", token)
     }
 
     @Test
@@ -70,7 +83,7 @@ class AuthAndSecurityIntegrationTest {
     fun `register establishes session, supports profile update, logout, and login`() {
         // 1. Register as USER -> auto-logged-in session
         val registerResult = mockMvc.post("/api/auth/register") {
-            with(csrf())
+            withSpaCsrf()
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {
@@ -100,7 +113,7 @@ class AuthAndSecurityIntegrationTest {
 
         // 3. PATCH /api/users/me updates display name & password
         mockMvc.patch("/api/users/me") {
-            with(csrf())
+            withSpaCsrf()
             this.session = session
             contentType = MediaType.APPLICATION_JSON
             content = """
@@ -117,7 +130,7 @@ class AuthAndSecurityIntegrationTest {
 
         // 4. Logout invalidates session
         mockMvc.post("/api/auth/logout") {
-            with(csrf())
+            withSpaCsrf()
             this.session = session
         }.andExpect {
             status { isNoContent() }
@@ -132,7 +145,7 @@ class AuthAndSecurityIntegrationTest {
 
         // 6. Login with new password succeeds
         val loginResult = mockMvc.post("/api/auth/login") {
-            with(csrf())
+            withSpaCsrf()
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {
@@ -158,7 +171,7 @@ class AuthAndSecurityIntegrationTest {
     @Test
     fun `register supports ADMIN role selection and rejects duplicate username`() {
         mockMvc.post("/api/auth/register") {
-            with(csrf())
+            withSpaCsrf()
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {
@@ -174,7 +187,7 @@ class AuthAndSecurityIntegrationTest {
         }
 
         mockMvc.post("/api/auth/register") {
-            with(csrf())
+            withSpaCsrf()
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {
@@ -193,7 +206,7 @@ class AuthAndSecurityIntegrationTest {
     @Test
     fun `invalid login credentials return 401`() {
         mockMvc.post("/api/auth/login") {
-            with(csrf())
+            withSpaCsrf()
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {
@@ -210,7 +223,7 @@ class AuthAndSecurityIntegrationTest {
     @Test
     fun `invalid registration payload returns 400 with fieldErrors`() {
         mockMvc.post("/api/auth/register") {
-            with(csrf())
+            withSpaCsrf()
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {
@@ -230,7 +243,7 @@ class AuthAndSecurityIntegrationTest {
     @Test
     fun `public user profile is accessible without auth`() {
         mockMvc.post("/api/auth/register") {
-            with(csrf())
+            withSpaCsrf()
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {

@@ -12,3 +12,6 @@ spring:
   h2:
     console:
       enabled: false
+
+receptesch:
+  upload-dir: ${java.io.tmpdir}/receptesch-test-uploads

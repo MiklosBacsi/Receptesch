@@ -24,4 +24,16 @@ Implemented the Spring Boot + Kotlin backend foundation under `backend/` along w
 - **FoodEx-Style Session + SPA CSRF (`CookieCsrfTokenRepository` + `CsrfHeaderFilter` + `CurrentUserService`)** — Persists authentication in HTTP sessions (`JSESSIONID`), exposes `X-XSRF-TOKEN` in response headers for cross-origin SPAs, returns RFC 7807 `ProblemDetail` (`401`/`403`) on `/api/**`, and isolates principal resolution in `CurrentUserService` for an easy future AuthSCH OIDC swap.
 - **Integration Test Verification** — Added `AuthAndSecurityIntegrationTest` covering CSRF issuance/enforcement, register/login/logout/profile update, role selection, duplicate conflicts, validation `fieldErrors`, public profiles, and `/v3/api-docs`.
 
+## 2026-12-10 — Milestone 2: Taxonomy, Recipe CRUD, DAG Validation & Cover Uploads
+
+Implemented the core recipe domain (`taxonomy`, `recipe`, and `storage` packages) along with unit and integration tests.
+
+### Key Decisions & Why
+- **EXISTS Subqueries in `RecipeSpecifications`** — Filtering by ingredient name (`q`), multi-tags (`AND`/`OR`), and `starredOnly` uses correlated `EXISTS` subqueries rather than top-level `JOIN`s so pagination totals (`COUNT(*)`) are always exact with zero duplicate rows.
+- **Kahn's Algorithm in `DagValidator`** — Backend validates step uniqueness, valid dependency references, no self-loops, and full graph acyclicity on every create/update so invalid API payloads can never corrupt the DAG even outside the UI.
+- **Two-Phase Step Persistence** — When saving/updating DAG steps, step rows are flushed first so they obtain database IDs before `recipe_step_dependencies` join rows are inserted; on update/delete, old dependency rows are cleared explicitly first to prevent FK constraint errors.
+- **Magic-Byte Image Validation in `ImageStorageService`** — Verifies JPEG/PNG/WebP headers directly from file bytes instead of trusting client `Content-Type`, stores under UUID filenames to block path traversal, and cleans up orphaned files when images are replaced or recipes are deleted.
+- **Taxonomy Deletion Guards** — Deleting a category in use requires `replacementCategoryId` to safely reassign recipes (otherwise `409 Conflict`), while deleting a tag cleanly detaches it from recipes without data loss.
+
+
 

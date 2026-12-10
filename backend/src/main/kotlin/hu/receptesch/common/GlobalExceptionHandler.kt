@@ -9,6 +9,7 @@ import org.springframework.security.core.AuthenticationException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.multipart.MaxUploadSizeExceededException
 import org.springframework.web.server.ResponseStatusException
 
 @RestControllerAdvice
@@ -35,6 +36,15 @@ class GlobalExceptionHandler {
             "Érvénytelen JSON kérés.",
         ).apply {
             title = "Bad Request"
+        }
+
+    @ExceptionHandler(MaxUploadSizeExceededException::class)
+    fun handleMaxUploadSize(ex: MaxUploadSizeExceededException): ProblemDetail =
+        ProblemDetail.forStatusAndDetail(
+            HttpStatus.CONTENT_TOO_LARGE,
+            "A kép mérete legfeljebb 5 MB lehet.",
+        ).apply {
+            title = "Content Too Large"
         }
 
     @ExceptionHandler(ResponseStatusException::class)
