@@ -101,7 +101,6 @@ frontend/src
 │   ├── PortionCalculator.tsx     # Smart serving scaler with metric auto-conversion
 │   ├── ShoppingListModal.tsx     # Pantry check-off + Markdown/plain clipboard export
 │   ├── MermaidRenderer.tsx       # Mermaid SVG renderer with zoom, copy, download & node clicks
-│   ├── StepTimer.tsx             # Independent per-step countdown timer with Web Audio chime
 │   ├── CookModePanel.tsx         # Interactive Cook Mode (synced checklist + Mermaid + localStorage)
 │   ├── StepEditorPanel.tsx       # Visual DAG dependency chip editor with live cycle blocking
 │   └── RecipeDetailView.tsx      # Shared full recipe view (used by Detail & Random pages)

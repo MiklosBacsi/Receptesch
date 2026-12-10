@@ -15,14 +15,14 @@
 2. **Search & Filtering** — Search by recipe name/ingredients and filter by category, tags, difficulty, cooking time, author, and starred status.
 3. **Smart Ingredient Portion Calculator** (*Hozzávaló adag kalkulátor*) — Dynamically scale ingredient amounts for any target serving count with automatic metric unit conversion and non-scalable items.
 4. **Discovery Pages** — **Toplista** (top-starred), **Legfrissebbek** (most recent), and **Véletlen** (random recipe).
-5. **Interactive Flowchart (DAG) & Cook Mode** — Optional step dependency graph rendered with Mermaid, preventing cycles, supporting interactive step check-offs and per-step countdown timers (building on `../flowchart-demo`).
+5. **Interactive Flowchart (DAG) & Cook Mode** — Optional step dependency graph rendered with Mermaid, preventing cycles and supporting interactive step check-offs (building on `../flowchart-demo`).
 6. **Starring Recipes** — Logged-in users can star/unstar recipes, see star counts, and browse/search their starred recipes.
 7. **Multi-User & Role-Based Access Control** — `GUEST`, `USER`, and `ADMIN` roles using FoodEx-style session authentication designed for near-zero-effort future AuthSCH OIDC migration.
 
 ### Agreed Enhancements
 - **Local Cover Image Upload** served by the backend with fallback placeholder.
 - **Admin-Managed Categories & Tags** stored in dedicated database tables with Hungarian defaults.
-- **Interactive Cook Mode + Built-In Step Timers** (start/pause/reset countdowns per step).
+- **Interactive Cook Mode** (synchronized checklist + clickable Mermaid SVG nodes).
 - **Smart Portion Calculator** (`g ↔ kg`, `ml ↔ dl ↔ l` auto-scaling, smart rounding, `scalable` toggle for *"ízlés szerint"*).
 - **Shopping List Export** (copy scaled ingredients as Markdown/plain-text checklist, excluding already-owned items).
 - **Recipe Forking** (*Recept másolása*) to create a personal customizable copy linked to the original recipe.
@@ -51,7 +51,7 @@ ROLE_ADMIN > ROLE_USER > ROLE_GUEST
 | Browse, search, filter recipes | Yes | Yes | Yes |
 | View recipe details, Toplist, Most Recent, Random | Yes | Yes | Yes |
 | Use Portion Calculator & Shopping List Export | Yes | Yes | Yes |
-| Use Interactive Cook Mode & Step Timers (client-side state) | Yes | Yes | Yes |
+| Use Interactive Cook Mode (client-side state) | Yes | Yes | Yes |
 | Register & Login | Yes | — | — |
 | Logout & view/edit own profile (display name, bio) | No | Yes | Yes |
 | Create new recipe (published immediately) | No | Yes | Yes |
@@ -87,7 +87,7 @@ flowchart LR
     subgraph Public["Public Discovery & Cooking"]
         UC1["UC-01 Browse, Search & Filter"]
         UC2["UC-02 View Recipe & Portion Calc"]
-        UC3["UC-03 Interactive Cook Mode & Timers"]
+        UC3["UC-03 Interactive Cook Mode"]
         UC4["UC-04 Toplist / Recent / Random"]
         UC5["UC-05 Export Shopping List"]
         UC6["UC-06 Register & Login"]
@@ -123,9 +123,9 @@ flowchart LR
 - **Actor:** `GUEST`+
 - **Flow:** User opens a recipe detail page showing cover photo, metadata (category, tags, difficulty, prep/cook time, author, star count, fork attribution if forked), scaled ingredient list, and optional flowchart/steps. User adjusts target servings (`1..99`, defaults to `recipe.baseServings`), and all scalable ingredients recalculate immediately in the UI with automatic unit conversion.
 
-#### UC-03: Interactive Cook Mode & Step Timers
+#### UC-03: Interactive Cook Mode
 - **Actor:** `GUEST`+
-- **Flow:** If the recipe has steps, the user toggles **Főzés mód** (*Cook Mode*). Each step displays status `ready` (all prerequisite steps done), `locked` (waiting on prerequisites), or `done`. Clicking a step card or clicking its node directly inside the Mermaid SVG toggles completion. Each step with `durationMin > 0` provides an independent countdown timer (Start / Pause / Reset) with an audio/visual notification on completion.
+- **Flow:** If the recipe has steps, the user toggles **Főzés mód** (*Cook Mode*). Each step displays status `ready` (all prerequisite steps done), `locked` (waiting on prerequisites), or `done`. Clicking a step card or clicking its node directly inside the Mermaid SVG toggles completion.
 - **State:** Stored in `localStorage` keyed by `recipeId` so accidental page refreshes during cooking do not lose progress.
 
 #### UC-04: Toplist, Most Recent & Random
@@ -189,7 +189,7 @@ flowchart TB
     subgraph Client["Frontend SPA (React + TypeScript + Vite)"]
         UI["Pages & Components<br/>(Hungarian UI)"]
         Calc["Smart Portion Calculator<br/>& Shopping List"]
-        Cook["Interactive Cook Mode<br/>(Mermaid SVG + Timers)"]
+        Cook["Interactive Cook Mode<br/>(Mermaid SVG + Checklist)"]
         ApiClient["Auto-Generated Type-Safe Client<br/>(openapi-fetch + XSRF interceptor)"]
         AuthCtx["AuthProvider<br/>(GET /api/users/me)"]
     end
@@ -250,7 +250,7 @@ Receptesch/
     └── src/
         ├── api/                   # Auto-generated schema.d.ts + configured fetch client (CSRF + credentials)
         ├── auth/                  # AuthProvider, RequireAuth, RequireAdmin
-        ├── components/            # Navbar, RecipeCard, PortionCalculator, StepEditor, MermaidRenderer, CookModePanel, StepTimer
+        ├── components/            # Navbar, RecipeCard, PortionCalculator, StepEditor, MermaidRenderer, CookModePanel
         ├── pages/                 # HomePage, RecipeDetailPage, RecipeFormPage, ToplistPage, RecentPage, RandomPage, FavoritesPage, AdminPage, LoginPage, RegisterPage
         ├── utils/                 # portionCalculator.ts, mermaidGraph.ts, shoppingList.ts
         └── styles/
@@ -623,8 +623,7 @@ stateDiagram-v2
   - Cycles are disabled in real time via `wouldCreateCycle()` AND re-validated on the backend using topological sort (Kahn's algorithm) so invalid API payloads can never corrupt the DB.
   - Supports toggling flowchart orientation (`TD` Top-Down vs `LR` Left-Right).
 - **Cook Mode (in Recipe Detail Page):**
-  - Synchronized interactive checklist + clickable Mermaid SVG nodes (`done` green, `ready` amber, `locked` slate).
-  - **Built-In Step Countdown Timers:** Every step with `durationMin > 0` gets an inline timer (`MM:SS`) with Start, Pause, and Reset buttons. Multiple timers can run in parallel (matching parallel DAG branches!). When a timer hits `00:00`, it plays a gentle Web Audio chime + displays a Hungarian toast notification (*"Lejárt az idő: #3. Tészta főzése!"*).
+  - Synchronized interactive checklist + clickable Mermaid SVG nodes (`done` green, `ready` amber, `locked` slate) with per-recipe progress saved in `localStorage`.
 
 ### 8.3 Local Cover Photo Storage
 - Stored on disk under configurable `${receptesch.upload-dir:./data/uploads}`.
@@ -652,7 +651,7 @@ stateDiagram-v2
 | `/toplist` | Toplista | `GUEST`+ | Top-starred recipes |
 | `/recent` | Legfrissebbek | `GUEST`+ | Most recently created recipes |
 | `/random` | Véletlen recept | `GUEST`+ | Random recipe picker with optional filter & re-roll |
-| `/recipes/:id` | Recept részletei | `GUEST`+ | Detail view, Portion Calculator, Shopping List, Cook Mode + Timers, Star & Fork |
+| `/recipes/:id` | Recept részletei | `GUEST`+ | Detail view, Portion Calculator, Shopping List, Cook Mode, Star & Fork |
 | `/recipes/new` | Új recept | `USER`+ | Recipe editor + DAG step builder + image uploader |
 | `/recipes/:id/edit` | Recept szerkesztése | Owner / `ADMIN` | Edit existing recipe |
 | `/favorites` | Kedvenceim | `USER`+ | Searchable & filterable list of user's starred recipes |
@@ -694,11 +693,11 @@ flowchart LR
     M1["M1: Skeleton & Auth<br/>Gradle + H2 + Flyway<br/>Session/CSRF + Users"] --> M2["M2: Taxonomy & Recipes<br/>Categories, Tags, CRUD<br/>Search/Filter + Image Upload"]
     M2 --> M3["M3: Discovery & Social<br/>Stars, Toplist, Recent<br/>Random, Forking"]
     M3 --> M4["M4: Frontend Core<br/>Vite + OpenAPI Client<br/>Catalog, Detail, Portion Calc"]
-    M4 --> M5["M5: Flowchart & Polish<br/>DAG Editor, Cook Mode<br/>Timers, Shopping List, Admin UI"]
+    M4 --> M5["M5: Flowchart & Polish<br/>DAG Editor, Cook Mode<br/>Favorites, My Recipes, Admin UI"]
 ```
 
 1. **M1 — Backend Skeleton & Auth:** Gradle Kotlin project, H2 + Flyway migrations, Spring Security (Session + CSRF + RoleHierarchy + `CurrentUserService`), `/api/auth/*`, `/api/users/*`, Swagger UI.
 2. **M2 — Taxonomy, Recipes & Uploads:** Categories, Tags, Recipe + Ingredients + Steps + DAG validation, search/filter endpoint, local image upload.
 3. **M3 — Stars, Discovery & Admin APIs:** Starring, Toplist, Most Recent, Random, Forking, Admin User/Category/Tag endpoints + integration tests.
 4. **M4 — Frontend Foundation & Recipe Flows:** Vite + React + TypeScript, `openapi-typescript` client generation, AuthProvider, Hungarian layout, Catalog/Search/Filter, Toplist/Recent/Random, Recipe Detail + Smart Portion Calculator + Shopping List export.
-5. **M5 — Flowchart Integration, Cook Mode & Admin Panel:** Port & localize `../flowchart-demo` into Recipe Form & Detail Page, add step countdown timers, build `/favorites`, `/my-recipes`, and `/admin` UIs, finalize `docs/`.
+5. **M5 — Flowchart Integration, Cook Mode & Admin Panel:** Port & localize `../flowchart-demo` into Recipe Form & Detail Page, build `/favorites`, `/my-recipes`, and `/admin` UIs, finalize `docs/`.

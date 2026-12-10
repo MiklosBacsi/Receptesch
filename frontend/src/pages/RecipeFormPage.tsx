@@ -561,8 +561,8 @@ export function RecipeFormPage() {
           <div>
             <h2 className="section-title">Elkészítési lépések &amp; Folyamatábra (DAG)</h2>
             <p className="muted-sm">
-              Ha lépéseket adsz meg, a recept oldalán interaktív Főzés mód és időzítő is elérhető
-              lesz.
+              Ha lépéseket adsz meg, a recept oldalán interaktív Főzés mód és folyamatábra is
+              elérhető lesz.
             </p>
           </div>
           <div className="segmented-control">

@@ -1,12 +1,10 @@
 import {
-  BellRing,
   CheckCircle2,
   CheckSquare,
   Circle,
   Clock,
   GitBranch,
   RotateCcw,
-  X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { RecipeStepDto } from '../api/types';
@@ -16,7 +14,6 @@ import {
   type DiagramDirection,
 } from '../utils/mermaidGraph';
 import { MermaidRenderer } from './MermaidRenderer';
-import { StepTimer } from './StepTimer';
 
 interface CookModePanelProps {
   recipeId: number;
@@ -43,11 +40,9 @@ export function CookModePanel({ recipeId, steps }: CookModePanelProps) {
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(() =>
     loadSavedProgress(recipeId, validNumbers),
   );
-  const [timerToast, setTimerToast] = useState<string | null>(null);
 
   useEffect(() => {
     setCompletedSteps(loadSavedProgress(recipeId, validNumbers));
-    setTimerToast(null);
   }, [recipeId, validNumbers]);
 
   useEffect(() => {
@@ -143,21 +138,6 @@ export function CookModePanel({ recipeId, steps }: CookModePanelProps) {
         </div>
       </div>
 
-      {timerToast && (
-        <div className="timer-toast" role="status">
-          <BellRing size={16} />
-          <span>{timerToast}</span>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setTimerToast(null)}
-            aria-label="Értesítés bezárása"
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
-
       <div className="cook-split-grid">
         <div className="cook-checklist-col">
           {cookMode && (
@@ -236,18 +216,11 @@ export function CookModePanel({ recipeId, steps }: CookModePanelProps) {
                         #{step.stepNumber}. {step.title}
                       </strong>
                       <div className="cook-item-badges">
-                        {step.durationMin > 0 && cookMode ? (
-                          <StepTimer
-                            stepNumber={step.stepNumber}
-                            stepTitle={step.title}
-                            durationMin={step.durationMin}
-                            onFinished={setTimerToast}
-                          />
-                        ) : step.durationMin > 0 ? (
+                        {step.durationMin > 0 && (
                           <span className="duration-pill">
                             <Clock size={11} /> {step.durationMin} perc
                           </span>
-                        ) : null}
+                        )}
 
                         {cookMode && (
                           <span className={`cook-badge cook-badge-${status}`}>

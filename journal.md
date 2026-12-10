@@ -67,6 +67,14 @@ Completed the final milestone, bringing the entire full-stack Receptesch specifi
 - **Unified Create & Edit Form (`RecipeFormPage.tsx`)** — Handles both `/recipes/new` and `/recipes/:id/edit` with cover image upload/replacement/deletion, dynamic scalable ingredients, and live side-by-side Mermaid preview; forking a recipe navigates straight into edit mode so users can immediately customize their copy.
 - **Admin Panel Safeguard UX (`AdminPage.tsx`)** — Exposes full User, Category, and Tag management, including inline replacement-category migration when deleting a category that still has recipes, explicit confirmation for cascading user recipe deletion, and clear Hungarian error surfacing for last-admin/self-lockout guards.
 
+## 2026-12-10 — Removed Step Timer Feature
+
+Removed `StepTimer.tsx`, its Cook Mode integration, CSS, and all timer references from [specification-improved.md](specification-improved.md) and [docs/architecture.md](docs/architecture.md).
+
+### Why
+- User decided against built-in countdown timers to keep Cook Mode simpler, cleaner, and focused on the interactive DAG flowchart + checklist (each step still displays its static `durationMin` badge).
+
+
 
 
 

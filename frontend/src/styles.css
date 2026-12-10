@@ -1169,7 +1169,7 @@ textarea:focus {
   }
 }
 
-/* --- Milestone 5: Cook Mode, Mermaid Flowchart, Timers, Recipe Form & Admin --- */
+/* --- Milestone 5: Cook Mode, Mermaid Flowchart, Recipe Form & Admin --- */
 
 .segmented-control button {
   display: inline-flex;
@@ -1378,69 +1378,6 @@ textarea:focus {
 .cook-badge-locked {
   background: var(--surface-muted);
   color: var(--text-subtle);
-}
-
-/* Step Timer */
-.step-timer {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 6px 2px 8px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.step-timer.running {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.step-timer.finished {
-  background: var(--green-soft);
-  border-color: var(--green);
-  color: #166534;
-}
-
-.timer-clock {
-  font-variant-numeric: tabular-nums;
-}
-
-.timer-btn {
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  border: 0;
-  background: var(--surface-muted);
-  color: inherit;
-  display: inline-grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.timer-btn:hover {
-  background: var(--border);
-}
-
-.timer-toast {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent);
-  color: var(--accent-hover);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-.timer-toast span {
-  flex: 1;
 }
 
 /* Mermaid Renderer */
