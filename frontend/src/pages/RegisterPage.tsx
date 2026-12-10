@@ -46,7 +46,7 @@ export function RegisterPage() {
           </div>
           <div>
             <h1>Regisztráció</h1>
-            <p>Hozz létre fiókot a receptek mentéséhez, megosztásához és csillagozásához.</p>
+            <p>Hozz létre saját fiókod!</p>
           </div>
         </div>
 
@@ -63,7 +63,7 @@ export function RegisterPage() {
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="pl. kolesz_sef"
+              placeholder="pl. koli_sef"
             />
             {fieldErrors.username && <small className="field-error">{fieldErrors.username}</small>}
           </label>
@@ -77,7 +77,7 @@ export function RegisterPage() {
               maxLength={64}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="pl. Kolesz Séf"
+              placeholder="pl. Koli Séf"
             />
             {fieldErrors.displayName && (
               <small className="field-error">{fieldErrors.displayName}</small>
@@ -105,7 +105,7 @@ export function RegisterPage() {
               <option value="ADMIN">Adminisztrátor (ADMIN)</option>
             </select>
             <small className="field-hint">
-              Házi feladat mód: regisztrációkor szabadon választható szerepkör.
+              (Házi feladat: regisztrációkor szabadon választható szerepkör.)
             </small>
           </label>
 

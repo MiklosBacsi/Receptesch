@@ -66,7 +66,7 @@ export function RandomPage() {
             <Dices size={24} className="accent-icon" /> Véletlen recept
           </h1>
           <p className="muted-sm">
-            Nem tudod, mit főzz ma? Szűkítsd opcionálisan, és dobj egy újat!
+            Nem tudod, mit főzz ma? Sorsolj egyet!
           </p>
         </div>
 

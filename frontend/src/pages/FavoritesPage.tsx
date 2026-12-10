@@ -113,7 +113,7 @@ export function FavoritesPage() {
           <h1 className="icon-heading">
             <Heart size={24} className="accent-icon" /> Kedvenc receptjeim
           </h1>
-          <p className="muted-sm">A csillagozott receptjeid egy helyen, kereshetően és szűrhetően.</p>
+          <p className="muted-sm">A szeretett receptjeid egy helyen, csak neked.</p>
         </div>
         {data && <span className="count-pill">{data.totalElements} kedvenc</span>}
       </section>

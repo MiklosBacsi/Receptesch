@@ -141,7 +141,7 @@ export function HomePage() {
         <div>
           <h1>Receptek felfedezése</h1>
           <p className="muted-sm">
-            Keress név vagy hozzávaló alapján, szűrj kategóriára, címkékre és elkészítési időre.
+            Mit ennél szívesen? Keresd meg a magadnak valót!
           </p>
         </div>
         {data && <span className="count-pill">{data.totalElements} találat</span>}

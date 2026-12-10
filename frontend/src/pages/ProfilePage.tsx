@@ -80,7 +80,7 @@ export function ProfilePage() {
           </label>
 
           <hr className="divider" />
-          <h3 className="section-subtitle">Jelszó módosítása (opcionális)</h3>
+          <h3 className="section-subtitle">Jelszó módosítása</h3>
 
           <label className="field">
             <span>Jelenlegi jelszó</span>

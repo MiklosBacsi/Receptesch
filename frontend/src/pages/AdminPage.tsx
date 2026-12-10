@@ -302,7 +302,7 @@ export function AdminPage() {
       <section className="page-head">
         <div>
           <h1 className="icon-heading">
-            <Shield size={24} className="accent-icon" /> Adminisztráció
+            <Shield size={24} className="accent-icon" /> Admin panel
           </h1>
           <p className="muted-sm">Felhasználók, receptkategóriák és címkék központi kezelése.</p>
         </div>

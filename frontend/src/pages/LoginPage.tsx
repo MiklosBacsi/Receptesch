@@ -38,7 +38,7 @@ export function LoginPage() {
           </div>
           <div>
             <h1>Bejelentkezés</h1>
-            <p>Lépj be a Receptesch fiókodba receptek létrehozásához és csillagozásához.</p>
+            <p>Lépj be a Receptesch fiókodba.</p>
           </div>
         </div>
 

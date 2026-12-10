@@ -59,8 +59,7 @@ export function StepEditorPanel({ steps, onStepsChange }: StepEditorPanelProps) 
         <div>
           <h3 className="section-subtitle">Lépések &amp; Függőségek (opcionális)</h3>
           <p className="muted-sm">
-            Jelöld be, melyik lépéseknek kell előbb elkészülniük. A kört okozó választások
-            automatikusan le vannak tiltva.
+            Jelöld be, melyik lépéseknek kell előbb elkészülniük.
           </p>
         </div>
         <button type="button" className="btn btn-outline btn-sm" onClick={addStep}>

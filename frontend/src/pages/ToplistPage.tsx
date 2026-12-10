@@ -67,7 +67,7 @@ export function ToplistPage() {
           <h1 className="icon-heading">
             <Trophy size={24} className="accent-icon" /> Toplista
           </h1>
-          <p className="muted-sm">A legtöbb csillagot gyűjtő kedvenc receptek rangsora.</p>
+          <p className="muted-sm">A legfinomabb recepteink...</p>
         </div>
       </section>
 

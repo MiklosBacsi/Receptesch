@@ -65,7 +65,7 @@ export function RecentPage() {
           <h1 className="icon-heading">
             <Clock size={24} className="accent-icon" /> Legfrissebbek
           </h1>
-          <p className="muted-sm">A legutóbb hozzáadott receptek időrendben.</p>
+          <p className="muted-sm">Valyon milyen újdonsággal érkeztek mások?</p>
         </div>
       </section>
 
