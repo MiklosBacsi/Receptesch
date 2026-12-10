@@ -28,6 +28,10 @@ For each recipe we can optionally define a flowchart, which illustrates how ever
 
 To implement this we can create DAG: for the Nth step we can tick whether it is dependent on step1, step2, ..., stepN-1.
 
+### Staring recipes
+
+A (loged-in) user can star recipes. The top-rated ones would be at the beginning of the toplist. The count of stars are shown for a recipe. Users can search back recepies they have previously starred.
+
 ## Users
 
 This application should support multiple users.
@@ -38,5 +42,5 @@ There should be admins, who have privileged rights. The roles are the following:
 
 ## Used technologies
 
-- Backend: Spring Boot, Kotlin, Gradle
+- Backend: Spring Boot, Kotlin, Gradle, Swagger
 - Frontend: React, TypeScript, Vite, Mermaid
