@@ -15,7 +15,7 @@ cd backend
 ./gradlew bootRun
 ```
 
-To launch with sample Hungarian accounts (`admin`/`admin1234`, `chef`/`chef1234`) and demo DAG recipes pre-loaded:
+To launch with **10 sample Hungarian accounts** (`admin`/`admin1234`, `marcsi_admin`/`admin1234`, `chef`/`chef1234`, `bela`/`chef1234`, `anna`/`chef1234`, `gabor`/`chef1234`, `eszter`/`chef1234`, `dani`/`chef1234`, `kata`/`chef1234`, `peti`/`chef1234`) and **110 diverse Hungarian recipes** (with ingredients, DAG flowcharts, stars, and a fork) pre-loaded:
 
 ```bash
 cd backend

@@ -74,6 +74,14 @@ Removed `StepTimer.tsx`, its Cook Mode integration, CSS, and all timer reference
 ### Why
 - User decided against built-in countdown timers to keep Cook Mode simpler, cleaner, and focused on the interactive DAG flowchart + checklist (each step still displays its static `durationMin` badge).
 
+## 2026-12-10 — Expanded Dev Seed Dataset (10 Users & 110 Hungarian Recipes)
+
+Expanded [DevDataSeeder.kt](backend/src/main/kotlin/hu/receptesch/config/DevDataSeeder.kt) and added [DevDataSeederTest.kt](backend/src/test/kotlin/hu/receptesch/config/DevDataSeederTest.kt) to populate 10 Hungarian user accounts (2 `ADMIN`, 8 `USER`) and 110 distinct Hungarian recipes across all 9 categories, all 9 tags, all 3 difficulties, DAG flowcharts, staggered creation dates, deterministic star distributions, and a forked recipe.
+
+### Why
+- Gives realistic multi-page pagination, lively Toplist rankings, rich search/filter combinations, and varied flowchart vs. non-flowchart recipes out of the box when running with `--spring.profiles.active=dev`, while staying idempotent so existing local databases are topped up safely without duplicating records.
+
+
 
 
 
