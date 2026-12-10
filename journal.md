@@ -81,6 +81,14 @@ Expanded [DevDataSeeder.kt](backend/src/main/kotlin/hu/receptesch/config/DevData
 ### Why
 - Gives realistic multi-page pagination, lively Toplist rankings, rich search/filter combinations, and varied flowchart vs. non-flowchart recipes out of the box when running with `--spring.profiles.active=dev`, while staying idempotent so existing local databases are topped up safely without duplicating records.
 
+## 2026-12-10 — Fixed Hungarian Alphabetical Sorting (`HungarianCollator`)
+
+Added [HungarianCollator.kt](backend/src/main/kotlin/hu/receptesch/common/HungarianCollator.kt) and applied it to categories, tags, per-recipe tag lists, and recipe title sorting (`RecipeSort.TITLE_ASC`).
+
+### Why
+- Default SQL (H2) and Kotlin string sorting uses Unicode code-point order, placing accented Hungarian letters (`Á`, `É`, `Ö`, `Ő`, `Ü`, `Ű`) after `Z` and ignoring Hungarian digraph rules (`Cs`, `Gy`, `Sz`, `Zs`). Using `java.text.Collator` with `hu-HU` (`SECONDARY` strength) guarantees accurate, case-insensitive Hungarian sorting everywhere without requiring H2 database re-creation.
+
+
 
 
 

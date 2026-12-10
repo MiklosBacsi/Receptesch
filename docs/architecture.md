@@ -24,6 +24,7 @@ hu.receptesch
 ├── RecepteschApplication.kt   # Spring Boot entry point
 ├── common/
 │   ├── GlobalExceptionHandler.kt  # Maps validation/auth/HTTP errors to RFC 7807 ProblemDetail
+│   ├── HungarianCollator.kt       # Thread-safe hu-HU Collator for Hungarian alphabetical sorting
 │   └── PageResponse.kt            # Standard pagination DTO wrapper
 ├── config/
 │   ├── WebSecurityConfig.kt       # Session + SPA CSRF, CORS, RoleHierarchy, route rules

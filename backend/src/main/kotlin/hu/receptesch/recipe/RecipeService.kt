@@ -1,5 +1,6 @@
 package hu.receptesch.recipe
 
+import hu.receptesch.common.HungarianCollator
 import hu.receptesch.common.PageResponse
 import hu.receptesch.security.CurrentUserService
 import hu.receptesch.storage.ImageStorageService
@@ -67,16 +68,29 @@ class RecipeService(
             sort = sort,
         )
 
-        val resultPage = recipeRepository.findAll(
-            RecipeSpecifications.matching(filter),
-            PageRequest.of(safePage, safeSize),
-        )
+        val spec = RecipeSpecifications.matching(filter)
 
-        val recipeIds = resultPage.content.map { it.id }
+        val (pageContent, totalElements, totalPages) = if (sort == RecipeSort.TITLE_ASC) {
+            val allMatching = recipeRepository.findAll(spec)
+                .sortedWith(
+                    HungarianCollator.compareBy<RecipeEntity> { it.title }
+                        .thenByDescending { it.id },
+                )
+            val total = allMatching.size.toLong()
+            val pages = if (total == 0L) 0 else ((total + safeSize - 1) / safeSize).toInt()
+            val fromIndex = (safePage * safeSize).coerceAtMost(allMatching.size)
+            val toIndex = (fromIndex + safeSize).coerceAtMost(allMatching.size)
+            Triple(allMatching.subList(fromIndex, toIndex), total, pages)
+        } else {
+            val resultPage = recipeRepository.findAll(spec, PageRequest.of(safePage, safeSize))
+            Triple(resultPage.content, resultPage.totalElements, resultPage.totalPages)
+        }
+
+        val recipeIds = pageContent.map { it.id }
         val starCounts = loadStarCounts(recipeIds)
         val starredIds = loadStarredIds(currentUser?.id, recipeIds)
 
-        val summaries = resultPage.content.map { recipe ->
+        val summaries = pageContent.map { recipe ->
             toSummaryDto(
                 recipe = recipe,
                 starCount = starCounts[recipe.id] ?: 0L,
@@ -86,10 +100,10 @@ class RecipeService(
 
         return PageResponse(
             items = summaries,
-            page = resultPage.number,
-            size = resultPage.size,
-            totalElements = resultPage.totalElements,
-            totalPages = resultPage.totalPages,
+            page = safePage,
+            size = safeSize,
+            totalElements = totalElements,
+            totalPages = totalPages,
         )
     }
 
@@ -412,7 +426,7 @@ class RecipeService(
                 slug = recipe.category.slug,
             ),
             tags = recipe.tags
-                .sortedBy { it.name.lowercase() }
+                .sortedWith(HungarianCollator.compareBy { it.name })
                 .map { RecipeTagRef(id = it.id, name = it.name, slug = it.slug) },
             author = RecipeAuthorRef(
                 id = recipe.author.id,
@@ -447,7 +461,7 @@ class RecipeService(
                 slug = recipe.category.slug,
             ),
             tags = recipe.tags
-                .sortedBy { it.name.lowercase() }
+                .sortedWith(HungarianCollator.compareBy { it.name })
                 .map { RecipeTagRef(id = it.id, name = it.name, slug = it.slug) },
             author = RecipeAuthorRef(
                 id = recipe.author.id,

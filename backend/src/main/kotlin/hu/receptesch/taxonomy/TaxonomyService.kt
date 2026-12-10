@@ -1,6 +1,6 @@
 package hu.receptesch.taxonomy
 
-import org.springframework.data.domain.Sort
+import hu.receptesch.common.HungarianCollator
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -17,14 +17,16 @@ class TaxonomyService(
         val counts = categoryRepository.countRecipesGroupedByCategory().associate { row ->
             (row[0] as Number).toLong() to (row[1] as Number).toLong()
         }
-        return categoryRepository.findAll(Sort.by("name").ascending()).map { cat ->
-            CategoryDto(
-                id = cat.id,
-                name = cat.name,
-                slug = cat.slug,
-                recipeCount = counts[cat.id] ?: 0L,
-            )
-        }
+        return categoryRepository.findAll()
+            .sortedWith(HungarianCollator.compareBy { it.name })
+            .map { cat ->
+                CategoryDto(
+                    id = cat.id,
+                    name = cat.name,
+                    slug = cat.slug,
+                    recipeCount = counts[cat.id] ?: 0L,
+                )
+            }
     }
 
     @Transactional
@@ -91,14 +93,16 @@ class TaxonomyService(
         val counts = tagRepository.countRecipesGroupedByTag().associate { row ->
             (row[0] as Number).toLong() to (row[1] as Number).toLong()
         }
-        return tagRepository.findAll(Sort.by("name").ascending()).map { tag ->
-            TagDto(
-                id = tag.id,
-                name = tag.name,
-                slug = tag.slug,
-                recipeCount = counts[tag.id] ?: 0L,
-            )
-        }
+        return tagRepository.findAll()
+            .sortedWith(HungarianCollator.compareBy { it.name })
+            .map { tag ->
+                TagDto(
+                    id = tag.id,
+                    name = tag.name,
+                    slug = tag.slug,
+                    recipeCount = counts[tag.id] ?: 0L,
+                )
+            }
     }
 
     @Transactional
