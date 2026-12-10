@@ -18,7 +18,7 @@ In the docs directory create Markdown files which describe e.g. the architecture
 
 ## Specification
 
-We must follow the [specification](specification.md). If you think we should slightly deviate from it, explicitly ask the user about it.
+We must follow the [improved specification](specification-improved.md). If you think we should slightly deviate from it, explicitly ask the user about it.
 
 ## Checkpoints
 
