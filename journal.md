@@ -46,6 +46,18 @@ Completed the remaining backend REST APIs: starring, Toplist/Most Recent/Random 
 - **Admin Safety Guards** — Enforced last-admin protection (`409 Conflict`), self-lockout prevention (`400 Bad Request`), and explicit `?deleteRecipes=true` confirmation before deleting users who own recipes; disabling a user takes effect immediately because `CurrentUserService` checks `user.enabled` on every request.
 - **Profile-Scoped `DevDataSeeder` (`@Profile("dev")`)** — Gives rich Hungarian sample accounts and parallel-DAG recipes on demand during manual testing without ever polluting automated tests.
 
+## 2026-12-10 — Milestone 4: React + TypeScript Frontend, OpenAPI Codegen & Core Recipe Flows
+
+Built the `frontend/` SPA with Vite, React 19, TypeScript, auto-generated OpenAPI types, FoodEx-style session/CSRF auth, and core Hungarian recipe browsing & cooking utilities.
+
+### Key Decisions & Why
+- **Live OpenAPI → TypeScript Generation (`openapi-typescript` + `openapi-fetch`)** — Generated `src/api/schema.d.ts` directly from Spring Boot's `/v3/api-docs` and wrapped `openapi-fetch` with automatic `XSRF-TOKEN` / `X-XSRF-TOKEN` middleware and `credentials: 'include'`. This eliminates manual type drift and ensures every mutation automatically satisfies Spring Security CSRF.
+- **Vite `/api` Dev Proxy** — Proxying `/api` to `localhost:8080` keeps session cookies (`JSESSIONID`) and uploaded images same-origin during local development with zero CORS friction.
+- **Pure Unit-Tested Calculation Utilities (`portionCalculator.ts`, `shoppingList.ts`)** — Extracted linear serving scaling, metric auto-conversion (`g↔kg`, `ml↔dl↔l`), quarter-unit rounding (`db`/`ek`/`tk`), non-scalable handling, and shopping list formatting into pure functions verified by Vitest.
+- **Shared `RecipeDetailView` Component** — Reused across both `/recipes/:id` and `/random` so starring, forking, portion scaling, shopping list export, and owner/admin actions stay 100% consistent.
+- **Visual Consistency with `../flowchart-demo`** — Adopted the same warm-orange accent + clean slate CSS variable palette so Milestone 5's Mermaid DAG editor & Cook Mode integrate seamlessly.
+
+
 
 
 

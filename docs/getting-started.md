@@ -3,6 +3,7 @@
 ## Prerequisites
 
 - **JDK 25** (configured via Gradle Java toolchain in `backend/build.gradle.kts`)
+- **Node.js 22+** and **pnpm 11+** (for `frontend/`)
 - No external database needed — H2 runs embedded and stores data in `backend/data/`.
 
 ## Running the Backend
@@ -33,12 +34,41 @@ The API starts at `http://localhost:8080`.
 
 ## Running Tests
 
+Backend:
+
 ```bash
 cd backend
 ./gradlew test
 ```
 
-Tests run against an isolated in-memory H2 database with full Flyway migrations applied.
+Frontend:
+
+```bash
+cd frontend
+pnpm test
+pnpm build
+```
+
+## Running the Frontend
+
+Start the backend first (on port `8080`), then run:
+
+```bash
+cd frontend
+pnpm install
+pnpm dev
+```
+
+Vite starts at `http://localhost:5173` and automatically proxies `/api/**` requests (including cookies and uploaded images) to `http://localhost:8080`.
+
+### Regenerating OpenAPI TypeScript Types
+
+Whenever backend REST DTOs or endpoints change, ensure the backend is running on `:8080` and run:
+
+```bash
+cd frontend
+pnpm generate-api
+```
 
 ## Trying the Session + CSRF Auth Flow via `curl`
 

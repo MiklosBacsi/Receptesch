@@ -2,16 +2,17 @@
 
 ## High-Level Architecture
 
-Receptesch is a monorepo full-stack application with a **Spring Boot + Kotlin** backend and a **React + TypeScript + Vite** frontend (to be scaffolded in Milestone 4).
+Receptesch is a monorepo full-stack application with a **Spring Boot + Kotlin** backend and a **React + TypeScript + Vite** frontend.
 
 ```mermaid
 flowchart LR
-    SPA["React SPA<br/>(Milestone 4+)"] -- "Cookies (JSESSIONID)<br/>+ X-XSRF-TOKEN" --> SEC["Spring Security<br/>(Session + SPA CSRF)"]
+    SPA["React SPA (Vite + TypeScript)<br/>openapi-fetch + AuthProvider"] -- "Cookies (JSESSIONID)<br/>+ X-XSRF-TOKEN" --> SEC["Spring Security<br/>(Session + SPA CSRF)"]
     SEC --> CTRL["REST Controllers<br/>(/api/**)"]
     CTRL --> SVC["Services<br/>(Business Logic)"]
     SVC --> REPO["JPA Repositories"]
     REPO --> H2[("H2 File DB<br/>./data/receptesch")]
     CTRL -.-> SWAGGER["Swagger / OpenAPI<br/>(/swagger-ui.html, /v3/api-docs)"]
+    SWAGGER -. "pnpm generate-api" .-> SPA
 ```
 
 ## Backend Package Structure (`backend/src/main/kotlin/hu/receptesch`)
@@ -82,3 +83,34 @@ Authentication uses **Spring Security Server-Side Sessions (`JSESSIONID`)** + **
   - `V1__init.sql` — Creates all tables (`users`, `categories`, `tags`, `recipes`, `recipe_tags`, `recipe_ingredients`, `recipe_steps`, `recipe_step_dependencies`, `recipe_stars`).
   - `V2__seed_taxonomy.sql` — Seeds initial Hungarian categories and tags.
 - Hibernate runs with `ddl-auto: validate` so any mismatch between JPA entities and SQL migrations fails fast at startup.
+
+## Frontend Structure (`frontend/src`)
+
+```text
+frontend/src
+├── api/
+│   ├── schema.d.ts               # Auto-generated via `pnpm generate-api` from /v3/api-docs
+│   ├── types.ts                  # Clean strict DTO aliases derived from OpenAPI schema
+│   └── client.ts                 # openapi-fetch client with credentials + auto X-XSRF-TOKEN middleware
+├── auth/
+│   └── AuthProvider.tsx          # FoodEx-style session auth context (/api/users/me)
+├── components/
+│   ├── Navbar.tsx                # Hungarian navigation bar with role-aware links
+│   ├── RecipeCard.tsx            # Catalog / Toplist / Recent recipe card with star toggle
+│   ├── Pagination.tsx            # Reusable pagination controls
+│   ├── PortionCalculator.tsx     # Smart serving scaler with metric auto-conversion
+│   ├── ShoppingListModal.tsx     # Pantry check-off + Markdown/plain clipboard export
+│   └── RecipeDetailView.tsx      # Shared full recipe view (used by Detail & Random pages)
+├── pages/
+│   ├── HomePage.tsx              # Debounced search, category, AND/OR tags, difficulty, time, sort
+│   ├── ToplistPage.tsx           # Ranked top-starred recipes
+│   ├── RecentPage.tsx            # Chronological newest recipes
+│   ├── RandomPage.tsx            # Filterable random picker with excludeId re-roll
+│   ├── RecipeDetailPage.tsx      # /recipes/:id view
+│   └── LoginPage.tsx / RegisterPage.tsx / ProfilePage.tsx
+└── utils/
+    ├── labels.ts                 # Hungarian enum & time/date formatters
+    ├── portionCalculator.ts      # Pure scaling, g↔kg / ml↔dl↔l conversion & smart rounding
+    └── shoppingList.ts           # Checklist formatter (Markdown & plain text)
+```
+
