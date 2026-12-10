@@ -96,10 +96,14 @@ frontend/src
 │   └── AuthProvider.tsx          # FoodEx-style session auth context (/api/users/me)
 ├── components/
 │   ├── Navbar.tsx                # Hungarian navigation bar with role-aware links
-│   ├── RecipeCard.tsx            # Catalog / Toplist / Recent recipe card with star toggle
+│   ├── RecipeCard.tsx            # Catalog / Toplist / Recent / Favorites card with star toggle
 │   ├── Pagination.tsx            # Reusable pagination controls
 │   ├── PortionCalculator.tsx     # Smart serving scaler with metric auto-conversion
 │   ├── ShoppingListModal.tsx     # Pantry check-off + Markdown/plain clipboard export
+│   ├── MermaidRenderer.tsx       # Mermaid SVG renderer with zoom, copy, download & node clicks
+│   ├── StepTimer.tsx             # Independent per-step countdown timer with Web Audio chime
+│   ├── CookModePanel.tsx         # Interactive Cook Mode (synced checklist + Mermaid + localStorage)
+│   ├── StepEditorPanel.tsx       # Visual DAG dependency chip editor with live cycle blocking
 │   └── RecipeDetailView.tsx      # Shared full recipe view (used by Detail & Random pages)
 ├── pages/
 │   ├── HomePage.tsx              # Debounced search, category, AND/OR tags, difficulty, time, sort
@@ -107,10 +111,15 @@ frontend/src
 │   ├── RecentPage.tsx            # Chronological newest recipes
 │   ├── RandomPage.tsx            # Filterable random picker with excludeId re-roll
 │   ├── RecipeDetailPage.tsx      # /recipes/:id view
+│   ├── RecipeFormPage.tsx        # Create & edit recipe with cover upload + live DAG preview
+│   ├── FavoritesPage.tsx         # Searchable & filterable user starred recipes
+│   ├── MyRecipesPage.tsx         # Current user's authored & forked recipes
+│   ├── AdminPage.tsx             # Admin panel (Users, Categories w/ reassignment, Tags)
 │   └── LoginPage.tsx / RegisterPage.tsx / ProfilePage.tsx
 └── utils/
     ├── labels.ts                 # Hungarian enum & time/date formatters
     ├── portionCalculator.ts      # Pure scaling, g↔kg / ml↔dl↔l conversion & smart rounding
-    └── shoppingList.ts           # Checklist formatter (Markdown & plain text)
+    ├── shoppingList.ts           # Checklist formatter (Markdown & plain text)
+    └── mermaidGraph.ts           # DAG cycle detection, cook status & Mermaid code generator
 ```
 

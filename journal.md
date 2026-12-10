@@ -57,6 +57,17 @@ Built the `frontend/` SPA with Vite, React 19, TypeScript, auto-generated OpenAP
 - **Shared `RecipeDetailView` Component** — Reused across both `/recipes/:id` and `/random` so starring, forking, portion scaling, shopping list export, and owner/admin actions stay 100% consistent.
 - **Visual Consistency with `../flowchart-demo`** — Adopted the same warm-orange accent + clean slate CSS variable palette so Milestone 5's Mermaid DAG editor & Cook Mode integrate seamlessly.
 
+## 2026-12-10 — Milestone 5: Mermaid DAG Editor, Cook Mode + Timers, Favorites, My Recipes & Admin UI
+
+Completed the final milestone, bringing the entire full-stack Receptesch specification to 100% completion.
+
+### Key Decisions & Why
+- **Ported & Localized `../flowchart-demo` (`mermaidGraph.ts`, `MermaidRenderer.tsx`, `StepEditorPanel.tsx`, `CookModePanel.tsx`)** — Adapted to backend `stepNumber`-based DTOs with Hungarian labels, real-time cycle blocking (`wouldCreateCycle`), synchronized clickable Mermaid SVG nodes, `TD`/`LR` toggle, and `localStorage` cook-progress persistence per recipe so accidental refreshes during cooking never lose progress.
+- **Built-In Independent Step Timers (`StepTimer.tsx`)** — Each step with `durationMin > 0` runs its own countdown (`MM:SS`) in parallel (matching parallel DAG branches) and plays a synthesized Web Audio triad chime + Hungarian toast banner upon completion, requiring zero external audio assets.
+- **Unified Create & Edit Form (`RecipeFormPage.tsx`)** — Handles both `/recipes/new` and `/recipes/:id/edit` with cover image upload/replacement/deletion, dynamic scalable ingredients, and live side-by-side Mermaid preview; forking a recipe navigates straight into edit mode so users can immediately customize their copy.
+- **Admin Panel Safeguard UX (`AdminPage.tsx`)** — Exposes full User, Category, and Tag management, including inline replacement-category migration when deleting a category that still has recipes, explicit confirmation for cascading user recipe deletion, and clear Hungarian error surfacing for last-admin/self-lockout guards.
+
+
 
 
 

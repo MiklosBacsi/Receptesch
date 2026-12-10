@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   ChefHat,
   Clock,
   Dices,
@@ -67,6 +68,12 @@ export function Navbar() {
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
               >
                 <Heart size={15} /> Kedvenceim
+              </NavLink>
+              <NavLink
+                to="/my-recipes"
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              >
+                <BookOpen size={15} /> Saját receptjeim
               </NavLink>
               <NavLink
                 to="/recipes/new"

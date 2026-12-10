@@ -14,6 +14,7 @@ import type { RecipeDetailDto, StarStatusResponse } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 import { DIFFICULTY_LABELS, formatDateHu, formatDuration } from '../utils/labels';
 import { scaleIngredients } from '../utils/portionCalculator';
+import { CookModePanel } from './CookModePanel';
 import { PortionCalculator } from './PortionCalculator';
 import { ShoppingListModal } from './ShoppingListModal';
 
@@ -86,7 +87,7 @@ export function RecipeDetailView({
         params: { path: { id: recipe.id } },
       });
       const forked = unwrap<RecipeDetailDto>(result);
-      navigate(`/recipes/${forked.id}`);
+      navigate(`/recipes/${forked.id}/edit`);
     } catch (err) {
       setActionError(isApiError(err) ? err.detail : 'Nem sikerült lemásolni a receptet.');
     } finally {
@@ -237,45 +238,24 @@ export function RecipeDetailView({
         </div>
       </section>
 
-      <div className="detail-grid">
-        <PortionCalculator
-          baseServings={recipe.baseServings}
-          targetServings={targetServings}
-          onChangeTarget={setTargetServings}
-          ingredients={scaledIngredients}
-          onOpenShoppingList={() => setShoppingOpen(true)}
-        />
+      <PortionCalculator
+        baseServings={recipe.baseServings}
+        targetServings={targetServings}
+        onChangeTarget={setTargetServings}
+        ingredients={scaledIngredients}
+        onOpenShoppingList={() => setShoppingOpen(true)}
+      />
 
+      {recipe.steps.length > 0 ? (
+        <CookModePanel recipeId={recipe.id} steps={recipe.steps} />
+      ) : (
         <section className="card">
           <h2 className="section-title">Elkészítés lépései</h2>
-          {recipe.steps.length === 0 ? (
-            <p className="muted-sm">Ehhez a recepthez még nem adtak meg részletes lépéseket.</p>
-          ) : (
-            <ol className="step-preview-list">
-              {recipe.steps.map((step) => (
-                <li key={step.stepNumber} className="step-preview-item">
-                  <div className="step-preview-head">
-                    <strong>
-                      #{step.stepNumber}. {step.title}
-                    </strong>
-                    {step.durationMin > 0 && (
-                      <span className="duration-pill">
-                        <Clock size={12} /> {step.durationMin} perc
-                      </span>
-                    )}
-                  </div>
-                  {step.description && <p className="muted-sm">{step.description}</p>}
-                  {step.dependsOn.length > 0 && (
-                    <small className="dep-note">
-                      Előfeltétel: {step.dependsOn.map((d) => `#${d}`).join(', ')}
-                    </small>
-                  )}
-                </li>
-              ))}
-            </ol>
-          )}
+          <p className="muted-sm">
+            Ehhez a recepthez még nem adtak meg részletes lépéseket vagy folyamatábrát.
+          </p>
         </section>
-      </div>
+      )}
 
       {shoppingOpen && (
         <ShoppingListModal
