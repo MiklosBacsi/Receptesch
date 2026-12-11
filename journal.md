@@ -88,6 +88,14 @@ Added [HungarianCollator.kt](backend/src/main/kotlin/hu/receptesch/common/Hungar
 ### Why
 - Default SQL (H2) and Kotlin string sorting uses Unicode code-point order, placing accented Hungarian letters (`Á`, `É`, `Ö`, `Ő`, `Ü`, `Ű`) after `Z` and ignoring Hungarian digraph rules (`Cs`, `Gy`, `Sz`, `Zs`). Using `java.text.Collator` with `hu-HU` (`SECONDARY` strength) guarantees accurate, case-insensitive Hungarian sorting everywhere without requiring H2 database re-creation.
 
+## 2026-12-11 — Added Project `README.md`
+
+Created a concise [README.md](README.md) at the repository root summarizing features, architecture, tech stack, quick-start commands, tests, and links to the specification and `docs/`.
+
+### Why
+- Gives anyone opening the repository an immediate overview and copy-pasteable run/test instructions without having to dig into subdirectories first.
+
+
 
 
 
