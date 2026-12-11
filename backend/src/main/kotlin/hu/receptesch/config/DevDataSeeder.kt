@@ -411,7 +411,6 @@ class DevDataSeeder(
             ),
         )
 
-        // Compact catalog of 93 additional authentic Hungarian recipes across all categories -> 100 total
         val catalogEntries: List<CatalogRow> = listOf(
             // --- LEVESEK (12) ---
             CatalogRow("Húsleves gazdagon", "Aranyszínű, lassan gyöngyöző vasárnapi tyúkhúsleves zöldségekkel.", "leves", Difficulty.MEDIUM, 6, 20, 120, listOf("glutenmentes", "laktozmentes"), "Csirkeaprólék:800:G|Sárgarépa:300:G|Zellergumó:150:G|Cérnametélt:100:G"),

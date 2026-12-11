@@ -92,7 +92,6 @@ class AdminUserManagementIntegrationTest {
         val (adminId, adminSession) = registerSession("root_admin", "ADMIN")
         val (userId, userSession) = registerSession("member_joe", "USER")
 
-        // Create a recipe authored by Joe
         val catId = categoryRepository.findBySlug("foetel")!!.id
         mockMvc.post("/api/recipes") {
             withSpaCsrf()
@@ -111,7 +110,6 @@ class AdminUserManagementIntegrationTest {
             """.trimIndent()
         }.andExpect { status { isCreated() } }
 
-        // 1. Admin lists users & sees Joe's recipeCount = 1
         mockMvc.get("/api/admin/users?q=joe") {
             session = adminSession
         }.andExpect {
@@ -121,7 +119,6 @@ class AdminUserManagementIntegrationTest {
             jsonPath("$.items[0].recipeCount") { value(1) }
         }
 
-        // 2. Last-admin guard prevents demoting sole active admin
         mockMvc.patch("/api/admin/users/$adminId/role") {
             withSpaCsrf()
             session = adminSession
@@ -129,7 +126,6 @@ class AdminUserManagementIntegrationTest {
             content = """{"role": "USER"}"""
         }.andExpect { status { isConflict() } }
 
-        // 3. Self-lockout guard prevents disabling or deleting own account
         mockMvc.patch("/api/admin/users/$adminId/status") {
             withSpaCsrf()
             session = adminSession
@@ -142,7 +138,6 @@ class AdminUserManagementIntegrationTest {
             session = adminSession
         }.andExpect { status { isBadRequest() } }
 
-        // 4. Promote Joe to ADMIN, then demote back to USER
         mockMvc.patch("/api/admin/users/$userId/role") {
             withSpaCsrf()
             session = adminSession
@@ -162,7 +157,6 @@ class AdminUserManagementIntegrationTest {
             jsonPath("$.role") { value("USER") }
         }
 
-        // 5. Disabling Joe immediately invalidates his access & blocks re-login
         mockMvc.patch("/api/admin/users/$userId/status") {
             withSpaCsrf()
             session = adminSession
@@ -183,7 +177,6 @@ class AdminUserManagementIntegrationTest {
             content = """{"username": "member_joe", "password": "password123"}"""
         }.andExpect { status { isUnauthorized() } }
 
-        // 6. Deleting Joe fails with 409 without deleteRecipes=true, succeeds with deleteRecipes=true
         mockMvc.delete("/api/admin/users/$userId") {
             withSpaCsrf()
             session = adminSession

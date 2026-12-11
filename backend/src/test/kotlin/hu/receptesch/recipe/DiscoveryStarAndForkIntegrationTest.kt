@@ -141,13 +141,11 @@ class DiscoveryStarAndForkIntegrationTest {
         val r1 = createSimpleRecipe(alice, "Első recept", mainId)
         val r2 = createSimpleRecipe(alice, "Második recept", mainId)
 
-        // Guest cannot star or filter starredOnly
         mockMvc.post("/api/recipes/$r1/star") { withSpaCsrf() }
             .andExpect { status { isUnauthorized() } }
         mockMvc.get("/api/recipes?starredOnly=true")
             .andExpect { status { isUnauthorized() } }
 
-        // Alice stars r2 twice (idempotent -> count stays 1), Bob stars r2 (count -> 2) and r1 (count -> 1)
         mockMvc.post("/api/recipes/$r2/star") {
             withSpaCsrf()
             session = alice
@@ -178,7 +176,6 @@ class DiscoveryStarAndForkIntegrationTest {
             jsonPath("$.starCount") { value(1) }
         }
 
-        // Toplist puts r2 (2 stars) ahead of r1 (1 star)
         mockMvc.get("/api/recipes/toplist") {
             session = alice
         }.andExpect {
@@ -190,7 +187,6 @@ class DiscoveryStarAndForkIntegrationTest {
             jsonPath("$.items[1].starredByMe") { value(false) }
         }
 
-        // Alice's starredOnly returns only r2
         mockMvc.get("/api/recipes?starredOnly=true") {
             session = alice
         }.andExpect {
@@ -199,7 +195,6 @@ class DiscoveryStarAndForkIntegrationTest {
             jsonPath("$.items[0].id") { value(r2) }
         }
 
-        // Unstarring is idempotent
         mockMvc.delete("/api/recipes/$r2/star") {
             withSpaCsrf()
             session = alice
@@ -223,14 +218,12 @@ class DiscoveryStarAndForkIntegrationTest {
         val soupId = categoryRepository.findBySlug("leves")!!.id
         val dessertId = categoryRepository.findBySlug("desszert")!!.id
 
-        // Empty DB -> random returns 404
         mockMvc.get("/api/recipes/random").andExpect { status { isNotFound() } }
 
         val firstId = createSimpleRecipe(alice, "Régi leves", soupId, difficulty = "EASY")
         val secondId = createSimpleRecipe(alice, "Friss leves", soupId, difficulty = "EASY")
         val cakeId = createSimpleRecipe(alice, "Torta", dessertId, difficulty = "HARD")
 
-        // Recent returns newest first
         mockMvc.get("/api/recipes/recent")
             .andExpect {
                 status { isOk() }
@@ -238,14 +231,12 @@ class DiscoveryStarAndForkIntegrationTest {
                 jsonPath("$.items[2].id") { value(firstId) }
             }
 
-        // Random with category=soup and excludeId=firstId MUST return secondId
         mockMvc.get("/api/recipes/random?categoryId=$soupId&excludeId=$firstId")
             .andExpect {
                 status { isOk() }
                 jsonPath("$.id") { value(secondId) }
             }
 
-        // Random when only 1 recipe matches dessert and it's excluded falls back to returning it
         mockMvc.get("/api/recipes/random?categoryId=$dessertId&excludeId=$cakeId")
             .andExpect {
                 status { isOk() }
@@ -275,7 +266,6 @@ class DiscoveryStarAndForkIntegrationTest {
         }.andExpect { status { isOk() } }.andReturn()
         val origImgUrl = objectMapper.readTree(origImgRes.response.contentAsString).get("imageUrl").stringValue()
 
-        // Bob forks Alice's recipe
         val forkRes = mockMvc.post("/api/recipes/$origId/fork") {
             withSpaCsrf()
             session = bob
@@ -296,7 +286,6 @@ class DiscoveryStarAndForkIntegrationTest {
         val forkImgUrl = forkTree.get("imageUrl").stringValue()
         assertNotEquals(origImgUrl, forkImgUrl)
 
-        // Deleting original does NOT break the fork or its copied image
         mockMvc.delete("/api/recipes/$origId") {
             withSpaCsrf()
             session = alice

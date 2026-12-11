@@ -117,7 +117,6 @@ class TaxonomyAndRecipeIntegrationTest {
         val (_, userSession) = registerSession("regular_u", "USER")
         val (_, adminSession) = registerSession("admin_u", "ADMIN")
 
-        // Regular user cannot create category
         mockMvc.post("/api/categories") {
             withSpaCsrf()
             session = userSession
@@ -125,7 +124,6 @@ class TaxonomyAndRecipeIntegrationTest {
             content = """{"name": "Reggeli"}"""
         }.andExpect { status { isForbidden() } }
 
-        // Admin creates, renames, and deletes category
         val createdCatRes = mockMvc.post("/api/categories") {
             withSpaCsrf()
             session = adminSession
@@ -163,7 +161,6 @@ class TaxonomyAndRecipeIntegrationTest {
         val fastTagId = tagRepository.findBySlug("gyors")!!.id
         val cheapTagId = tagRepository.findBySlug("olcso")!!.id
 
-        // 1. Cyclic DAG is rejected with 400
         mockMvc.post("/api/recipes") {
             withSpaCsrf()
             session = aliceSession
@@ -187,7 +184,6 @@ class TaxonomyAndRecipeIntegrationTest {
             status { isBadRequest() }
         }
 
-        // 2. Valid recipe with parallel DAG steps succeeds
         val createRes = mockMvc.post("/api/recipes") {
             withSpaCsrf()
             session = aliceSession
@@ -226,7 +222,6 @@ class TaxonomyAndRecipeIntegrationTest {
 
         val recipeId = objectMapper.readTree(createRes.response.contentAsString).get("id").asLong()
 
-        // 3. Another regular user (Bob) cannot edit or delete Alice's recipe
         mockMvc.put("/api/recipes/$recipeId") {
             withSpaCsrf()
             session = bobSession
@@ -249,7 +244,6 @@ class TaxonomyAndRecipeIntegrationTest {
             session = bobSession
         }.andExpect { status { isForbidden() } }
 
-        // 4. Alice uploads cover image, public can fetch it
         val pngPart = MockMultipartFile("file", "carbonara.png", "image/png", minimalPng)
         val imgRes = mockMvc.multipart("/api/recipes/$recipeId/image") {
             file(pngPart)
@@ -267,7 +261,6 @@ class TaxonomyAndRecipeIntegrationTest {
                 content { contentType(MediaType.IMAGE_PNG) }
             }
 
-        // 5. Admin CAN edit Alice's recipe (including updating steps & dependencies)
         mockMvc.put("/api/recipes/$recipeId") {
             withSpaCsrf()
             session = adminSession
@@ -296,7 +289,6 @@ class TaxonomyAndRecipeIntegrationTest {
             jsonPath("$.steps[1].dependsOn[0]") { value(1) }
         }
 
-        // 6. Admin deletes recipe -> image file is also cleaned up (404)
         mockMvc.delete("/api/recipes/$recipeId") {
             withSpaCsrf()
             session = adminSession
@@ -315,7 +307,6 @@ class TaxonomyAndRecipeIntegrationTest {
         val veganTagId = tagRepository.findBySlug("vegan")!!.id
         val fastTagId = tagRepository.findBySlug("gyors")!!.id
 
-        // Recipe 1: Quick Vegan Tomato Soup (20 min total, EASY)
         mockMvc.post("/api/recipes") {
             withSpaCsrf()
             session = aliceSession
@@ -335,7 +326,6 @@ class TaxonomyAndRecipeIntegrationTest {
             """.trimIndent()
         }.andExpect { status { isCreated() } }
 
-        // Recipe 2: Slow Chocolate Cake (60 min total, HARD, only vegan)
         mockMvc.post("/api/recipes") {
             withSpaCsrf()
             session = aliceSession
@@ -355,7 +345,6 @@ class TaxonomyAndRecipeIntegrationTest {
             """.trimIndent()
         }.andExpect { status { isCreated() } }
 
-        // Search by ingredient name ("bazsalikom")
         mockMvc.get("/api/recipes?q=bazsalikom")
             .andExpect {
                 status { isOk() }
@@ -363,7 +352,6 @@ class TaxonomyAndRecipeIntegrationTest {
                 jsonPath("$.items[0].title") { value("Paradicsomleves") }
             }
 
-        // Filter by tagIds AND (both vegan & fast -> 1 recipe)
         mockMvc.get("/api/recipes?tagIds=$veganTagId&tagIds=$fastTagId&tagMode=AND")
             .andExpect {
                 status { isOk() }
@@ -371,7 +359,6 @@ class TaxonomyAndRecipeIntegrationTest {
                 jsonPath("$.items[0].title") { value("Paradicsomleves") }
             }
 
-        // Filter by tagIds OR (vegan or fast -> 2 recipes), sorted FASTEST
         mockMvc.get("/api/recipes?tagIds=$veganTagId&tagIds=$fastTagId&tagMode=OR&sort=FASTEST")
             .andExpect {
                 status { isOk() }
@@ -380,7 +367,6 @@ class TaxonomyAndRecipeIntegrationTest {
                 jsonPath("$.items[1].title") { value("Csokitorta") }
             }
 
-        // Filter by maxTotalTimeMin & authorId
         mockMvc.get("/api/recipes?maxTotalTimeMin=30&authorId=$aliceId")
             .andExpect {
                 status { isOk() }
@@ -388,7 +374,6 @@ class TaxonomyAndRecipeIntegrationTest {
                 jsonPath("$.items[0].title") { value("Paradicsomleves") }
             }
 
-        // Category deletion without replacement fails with 409 when recipes exist, succeeds with replacement
         val (_, adminSession) = registerSession("cat_admin", "ADMIN")
         val tempCatRes = mockMvc.post("/api/categories") {
             withSpaCsrf()

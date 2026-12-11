@@ -81,7 +81,6 @@ class AuthAndSecurityIntegrationTest {
 
     @Test
     fun `register establishes session, supports profile update, logout, and login`() {
-        // 1. Register as USER -> auto-logged-in session
         val registerResult = mockMvc.post("/api/auth/register") {
             withSpaCsrf()
             contentType = MediaType.APPLICATION_JSON
@@ -103,7 +102,6 @@ class AuthAndSecurityIntegrationTest {
 
         val session = registerResult.request.getSession(false) as MockHttpSession
 
-        // 2. GET /api/users/me works with the session cookie
         mockMvc.get("/api/users/me") {
             this.session = session
         }.andExpect {
@@ -111,7 +109,6 @@ class AuthAndSecurityIntegrationTest {
             jsonPath("$.username") { value("chef_bela") }
         }
 
-        // 3. PATCH /api/users/me updates display name & password
         mockMvc.patch("/api/users/me") {
             withSpaCsrf()
             this.session = session
@@ -128,7 +125,6 @@ class AuthAndSecurityIntegrationTest {
             jsonPath("$.displayName") { value("Főséf Béla") }
         }
 
-        // 4. Logout invalidates session
         mockMvc.post("/api/auth/logout") {
             withSpaCsrf()
             this.session = session
@@ -136,14 +132,12 @@ class AuthAndSecurityIntegrationTest {
             status { isNoContent() }
         }
 
-        // 5. After logout, GET /api/users/me returns 401
         mockMvc.get("/api/users/me") {
             this.session = session
         }.andExpect {
             status { isUnauthorized() }
         }
 
-        // 6. Login with new password succeeds
         val loginResult = mockMvc.post("/api/auth/login") {
             withSpaCsrf()
             contentType = MediaType.APPLICATION_JSON

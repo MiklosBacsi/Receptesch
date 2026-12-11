@@ -1169,8 +1169,6 @@ textarea:focus {
   }
 }
 
-/* --- Milestone 5: Cook Mode, Mermaid Flowchart, Recipe Form & Admin --- */
-
 .segmented-control button {
   display: inline-flex;
   align-items: center;
